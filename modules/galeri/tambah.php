@@ -50,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $nama_gambar = $uploadRes['filename'];
                 $driveRes    = backup_image_to_gdrive((string)$uploadRes['path'], $nama_gambar, 'galeri/' . $tahun, $settings);
+                cleanup_temp_upload($uploadRes['path'], !empty($uploadRes['is_remote']));
 
                 $saveRes = $store->insertGaleri([
                     'judul'            => $judul,
@@ -79,10 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     redirect_to('modules/galeri/index.php');
                 }
 
-                $uploadedFile = $uploadDir . DIRECTORY_SEPARATOR . basename($nama_gambar);
-                if (is_file($uploadedFile)) {
-                    @unlink($uploadedFile);
-                }
+                delete_media_file($nama_gambar, $uploadDir);
 
                 $error = 'Gagal menyimpan data galeri. Silakan coba lagi.';
             }

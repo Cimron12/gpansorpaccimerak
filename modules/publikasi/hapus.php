@@ -17,10 +17,7 @@ $delRes = $store->deletePublikasi($id_berita);
 
 if (!empty($delRes['deleted'])) {
     if (!empty($delRes['gambar'])) {
-        $file_path = __DIR__ . '/../../assets/uploads/' . basename((string)$delRes['gambar']);
-        if (is_file($file_path)) {
-            @unlink($file_path);
-        }
+        delete_media_file((string)$delRes['gambar'], __DIR__ . '/../../assets/uploads');
     }
     set_flash('success', 'Publikasi berhasil dihapus!');
 } else {

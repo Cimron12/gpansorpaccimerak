@@ -61,17 +61,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $lastErr = '';
 
             foreach ($pending['items'] as $item) {
-                $filePath = ($item['type'] === 'galeri')
-                    ? __DIR__ . '/../../assets/uploads/galeri/' . basename($item['gambar'])
-                    : __DIR__ . '/../../assets/uploads/' . basename($item['gambar']);
+                $gambarVal = (string)$item['gambar'];
+                if (is_remote_media_url($gambarVal)) {
+                    $filePath = $gambarVal;
+                } else {
+                    $filePath = ($item['type'] === 'galeri')
+                        ? __DIR__ . '/../../assets/uploads/galeri/' . basename($gambarVal)
+                        : __DIR__ . '/../../assets/uploads/' . basename($gambarVal);
 
-                if (!is_file($filePath)) {
-                    $gagal++;
-                    $lastErr = 'File lokal ' . $item['gambar'] . ' tidak ditemukan.';
-                    continue;
+                    if (!is_file($filePath)) {
+                        $gagal++;
+                        $lastErr = 'File lokal ' . basename($gambarVal) . ' tidak ditemukan.';
+                        continue;
+                    }
                 }
 
-                $up = backup_image_to_gdrive($filePath, $item['gambar'], $item['subfolder'], $settings);
+                $up = backup_image_to_gdrive($filePath, $gambarVal, $item['subfolder'], $settings);
                 if ($up['ok'] && !empty($up['file_id'])) {
                     if ($item['type'] === 'galeri') {
                         $store->updateGaleriDriveInfo($item['id'], $up['file_id'], (string)$up['drive_url']);
@@ -104,6 +109,7 @@ $unsyncedInfo   = $store->getUnsyncedMedia(10);
 $hasGd          = extension_loaded('gd');
 $hasExif        = function_exists('exif_read_data');
 $hasCurl        = function_exists('curl_init');
+$isCloudDb      = ($supabase !== null && $supabase->isConfigured());
 $rawToken       = $settings['drive_secret_token'] !== '' ? $settings['drive_secret_token'] : 'GANTI_DENGAN_TOKEN_RAHASIA_PAC';
 $tokenPreview   = addcslashes($rawToken, "\\'\r\n");
 
@@ -188,9 +194,13 @@ require_once '../../layouts/admin_sidebar.php';
 <!-- Ringkasan Ruang Penyimpanan & Kesiapan Server -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
     <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-emerald-600">
-        <p class="text-xs font-semibold text-gray-500 uppercase">Penyimpanan Foto Lokal</p>
-        <p class="text-2xl font-extrabold text-emerald-800 mt-1"><?= e(format_bytes_human($uploadStats['bytes'])) ?></p>
-        <p class="text-xs text-gray-400 mt-1"><?= number_format($uploadStats['files']) ?> file di <code>assets/uploads/</code></p>
+        <p class="text-xs font-semibold text-gray-500 uppercase">Mode Database &amp; Media</p>
+        <p class="text-xl font-extrabold text-emerald-800 mt-1"><?= $isCloudDb ? 'Supabase Cloud' : e(format_bytes_human($uploadStats['bytes'])) ?></p>
+        <p class="text-xs text-gray-400 mt-1">
+            <?= $isCloudDb
+                ? 'PostgreSQL + Storage Bucket "' . e($supabase->getBucket()) . '"'
+                : number_format($uploadStats['files']) . ' file di <code>assets/uploads/</code>' ?>
+        </p>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm p-5 border-l-4 border-teal-600">

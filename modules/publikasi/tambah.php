@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $driveRes = ['skipped' => true, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => null];
                 if ($nama_gambar !== null && !empty($uploadRes['path'])) {
                     $driveRes = backup_image_to_gdrive((string)$uploadRes['path'], $nama_gambar, 'publikasi', $settings);
+                    cleanup_temp_upload($uploadRes['path'], !empty($uploadRes['is_remote']));
                 }
 
                 $saveRes = $store->insertPublikasi([
@@ -64,10 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 // Hapus file yang terlanjur diunggah jika penyimpanan gagal
                 if ($nama_gambar !== null) {
-                    $uploadedFile = $uploadDir . DIRECTORY_SEPARATOR . basename($nama_gambar);
-                    if (is_file($uploadedFile)) {
-                        @unlink($uploadedFile);
-                    }
+                    delete_media_file($nama_gambar, $uploadDir);
                 }
 
                 $error = 'Gagal menyimpan publikasi. Silakan coba lagi.';

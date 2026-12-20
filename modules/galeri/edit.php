@@ -65,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $newGambar   = $uploadRes['filename'];
                     $finalGambar = $newGambar;
                     $driveRes    = backup_image_to_gdrive((string)$uploadRes['path'], $newGambar, 'galeri/' . $tahun, $settings);
+                    cleanup_temp_upload($uploadRes['path'], !empty($uploadRes['is_remote']));
                 }
             }
 
@@ -88,10 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($ok) {
                     if ($oldGambar !== '' && $oldGambar !== $finalGambar) {
-                        $oldPath = $uploadDir . DIRECTORY_SEPARATOR . basename($oldGambar);
-                        if (is_file($oldPath)) {
-                            @unlink($oldPath);
-                        }
+                        delete_media_file($oldGambar, $uploadDir);
                     }
 
                     $msg = 'Data foto galeri berhasil diperbarui!';
@@ -106,10 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 if ($newGambar !== null) {
-                    $newPath = $uploadDir . DIRECTORY_SEPARATOR . basename($newGambar);
-                    if (is_file($newPath)) {
-                        @unlink($newPath);
-                    }
+                    delete_media_file($newGambar, $uploadDir);
                 }
 
                 $error = 'Gagal memperbarui data foto galeri. Silakan coba lagi.';
@@ -194,7 +189,7 @@ require_once '../../layouts/admin_sidebar.php';
 
         <?php if (!empty($galeri['gambar'])): ?>
             <div class="p-3 bg-gray-50 border border-gray-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <img id="preview-image" src="<?= e($base_url) ?>/assets/uploads/galeri/<?= e(basename($galeri['gambar'])) ?>"
+                <img id="preview-image" src="<?= e(media_url($galeri['gambar'], 'galeri')) ?>"
                      alt="Foto saat ini" class="w-36 h-24 object-cover rounded-lg border border-gray-200">
                 <div class="text-xs text-gray-600">
                     <p class="font-semibold text-gray-800" id="preview-label">Foto saat ini</p>

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.4",
+      "includeFiles": "{index.php,dashboard.php,berita.php,publikasi.php,galeri.php,auth/**,config/**,layouts/**,modules/**,assets/logo-ansor.*}"
+    }
+  },
+  "routes": [
+    {
+      "src": "/assets/(.+\\.(?:png|PNG|jpe?g|JPE?G|webp|WEBP|gif|GIF|svg|SVG|ico|css|js|woff2?|ttf|eot|pdf))$",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
+  ]
+}

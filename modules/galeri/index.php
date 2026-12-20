@@ -153,7 +153,7 @@ require_once '../../layouts/admin_sidebar.php';
                             <td class="py-3 px-4 align-middle"><?= $no++ ?></td>
                             <td class="py-3 px-4 align-middle">
                                 <?php if (!empty($row['gambar'])): ?>
-                                    <img src="<?= e($base_url) ?>/assets/uploads/galeri/<?= e(basename($row['gambar'])) ?>"
+                                    <img src="<?= e(media_url($row['gambar'], 'galeri')) ?>"
                                          alt="<?= e($row['judul']) ?>"
                                          class="w-24 h-16 object-cover rounded-lg border border-gray-200 shadow-sm">
                                 <?php else: ?>

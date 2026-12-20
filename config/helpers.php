@@ -3,11 +3,65 @@
  * Helper inti: keamanan, autentikasi, CSRF, flash message, upload, dan utilitas.
  */
 
+if (!function_exists('is_vercel_env')) {
+    function is_vercel_env(): bool
+    {
+        return getenv('VERCEL') !== false
+            || isset($_ENV['VERCEL'])
+            || isset($_SERVER['VERCEL'])
+            || getenv('VERCEL_ENV') !== false;
+    }
+}
+
+if (!function_exists('is_https_request')) {
+    function is_https_request(): bool
+    {
+        if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {
+            return true;
+        }
+        if (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443) {
+            return true;
+        }
+        if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+            $proto = strtolower(trim(explode(',', (string)$_SERVER['HTTP_X_FORWARDED_PROTO'])[0]));
+            if ($proto === 'https') {
+                return true;
+            }
+        }
+        if (!empty($_SERVER['HTTP_X_FORWARDED_SSL']) && strtolower((string)$_SERVER['HTTP_X_FORWARDED_SSL']) === 'on') {
+            return true;
+        }
+        return false;
+    }
+}
+
+if (!function_exists('supabase_client')) {
+    function supabase_client(): ?SupabaseClient
+    {
+        if (isset($GLOBALS['supabase_client']) && $GLOBALS['supabase_client'] instanceof SupabaseClient) {
+            return $GLOBALS['supabase_client'];
+        }
+        return null;
+    }
+}
+
 if (!function_exists('app_base_url')) {
     function app_base_url(): string
     {
         static $cached = null;
         if ($cached !== null) {
+            return $cached;
+        }
+
+        $envBase = getenv('APP_BASE_URL');
+        if ($envBase !== false) {
+            $trimmed = trim((string)$envBase);
+            $cached  = ($trimmed === '' || $trimmed === '/') ? '' : '/' . trim($trimmed, '/');
+            return $cached;
+        }
+
+        if (is_vercel_env()) {
+            $cached = '';
             return $cached;
         }
 
@@ -33,13 +87,92 @@ if (!function_exists('app_base_url')) {
 if (!function_exists('app_full_url')) {
     function app_full_url(string $relativePath = ''): string
     {
-        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
-        $scheme  = $isHttps ? 'https' : 'http';
-        $host    = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $base    = app_base_url();
-        $path    = $relativePath === '' ? '' : '/' . ltrim($relativePath, '/');
+        $scheme = is_https_request() ? 'https' : 'http';
+        $host   = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
+        if (strpos($host, ',') !== false) {
+            $host = trim(explode(',', $host)[0]);
+        }
+        $base   = app_base_url();
+        $path   = $relativePath === '' ? '' : '/' . ltrim($relativePath, '/');
         return $scheme . '://' . $host . $base . $path;
+    }
+}
+
+if (!function_exists('is_remote_media_url')) {
+    function is_remote_media_url(?string $value): bool
+    {
+        if ($value === null || trim($value) === '') {
+            return false;
+        }
+        return preg_match('#^https?://#i', trim($value)) === 1;
+    }
+}
+
+if (!function_exists('media_url')) {
+    function media_url(?string $value, string $type = 'publikasi'): string
+    {
+        $raw = trim((string)($value ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+        if (is_remote_media_url($raw)) {
+            return $raw;
+        }
+        $base = app_base_url();
+        if ($type === 'galeri') {
+            return $base . '/assets/uploads/galeri/' . basename($raw);
+        }
+        return $base . '/assets/uploads/' . basename($raw);
+    }
+}
+
+if (!function_exists('media_full_url')) {
+    function media_full_url(?string $value, string $type = 'publikasi'): string
+    {
+        $raw = trim((string)($value ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+        if (is_remote_media_url($raw)) {
+            return $raw;
+        }
+        if ($type === 'galeri') {
+            return app_full_url('assets/uploads/galeri/' . basename($raw));
+        }
+        return app_full_url('assets/uploads/' . basename($raw));
+    }
+}
+
+if (!function_exists('delete_media_file')) {
+    function delete_media_file(?string $value, string $localUploadDir): void
+    {
+        $raw = trim((string)($value ?? ''));
+        if ($raw === '') {
+            return;
+        }
+        if (is_remote_media_url($raw)) {
+            $sb = supabase_client();
+            if ($sb && $sb->isConfigured()) {
+                $objectPath = $sb->extractStoragePathFromUrl($raw);
+                if ($objectPath !== null) {
+                    $sb->deleteStorageObject($objectPath);
+                }
+            }
+            return;
+        }
+        $localPath = rtrim($localUploadDir, '/\\') . DIRECTORY_SEPARATOR . basename($raw);
+        if (is_file($localPath)) {
+            @unlink($localPath);
+        }
+    }
+}
+
+if (!function_exists('cleanup_temp_upload')) {
+    function cleanup_temp_upload(?string $path, bool $isRemote = false): void
+    {
+        if ($isRemote && $path !== null && $path !== '' && is_file($path)) {
+            @unlink($path);
+        }
     }
 }
 
@@ -413,14 +546,16 @@ if (!function_exists('handle_image_upload')) {
     function handle_image_upload(array $file, string $uploadDir, int $maxBytes = 2097152, string $prefix = 'berita_', array $options = []): array
     {
         $empty = [
-            'filename'    => null,
-            'error'       => null,
-            'orig_bytes'  => 0,
-            'final_bytes' => 0,
-            'compressed'  => false,
-            'resized'     => false,
-            'path'        => null,
-            'mime'        => null,
+            'filename'     => null,
+            'error'        => null,
+            'orig_bytes'   => 0,
+            'final_bytes'  => 0,
+            'compressed'   => false,
+            'resized'      => false,
+            'path'         => null,
+            'mime'         => null,
+            'is_remote'    => false,
+            'storage_path' => null,
         ];
 
         if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
@@ -480,10 +615,8 @@ if (!function_exists('handle_image_upload')) {
             return $empty;
         }
 
-        if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true)) {
-            $empty['error'] = 'Direktori unggahan tidak dapat dibuat di server.';
-            return $empty;
-        }
+        $sb          = supabase_client();
+        $useSupabase = ($sb !== null && $sb->isConfigured());
 
         $safePrefix = (string)preg_replace('/[^a-zA-Z0-9_-]/', '', $prefix);
         if ($safePrefix === '') {
@@ -491,7 +624,17 @@ if (!function_exists('handle_image_upload')) {
         }
         $safeExt  = $allowedMimes[$mime];
         $filename = $safePrefix . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $safeExt;
-        $target   = rtrim($uploadDir, '/\\') . DIRECTORY_SEPARATOR . $filename;
+
+        $workDir = $useSupabase
+            ? (rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'ansor_uploads')
+            : rtrim($uploadDir, '/\\');
+
+        if (!is_dir($workDir) && !@mkdir($workDir, 0755, true)) {
+            $empty['error'] = 'Direktori unggahan tidak dapat dibuat di server.';
+            return $empty;
+        }
+
+        $target = $workDir . DIRECTORY_SEPARATOR . $filename;
 
         if (!move_uploaded_file($file['tmp_name'], $target)) {
             $empty['error'] = 'Gagal menyimpan gambar ke server.';
@@ -517,15 +660,43 @@ if (!function_exists('handle_image_upload')) {
             $resized    = $opt['resized'];
         }
 
+        if ($useSupabase) {
+            $subfolder  = (strpos($safePrefix, 'galeri') === 0 || strtolower(basename($uploadDir)) === 'galeri')
+                ? 'galeri'
+                : 'publikasi';
+            $objectPath = $subfolder . '/' . $filename;
+            $up         = $sb->uploadStorageObject($objectPath, $target, $mime);
+            if (empty($up['ok'])) {
+                @unlink($target);
+                $empty['error'] = (string)($up['error'] ?? 'Gagal mengunggah gambar ke Supabase Storage.');
+                return $empty;
+            }
+
+            return [
+                'filename'     => (string)$up['public_url'],
+                'error'        => null,
+                'orig_bytes'   => $origBytes,
+                'final_bytes'  => $finalBytes,
+                'compressed'   => $compressed,
+                'resized'      => $resized,
+                'path'         => $target,
+                'mime'         => $mime,
+                'is_remote'    => true,
+                'storage_path' => (string)$up['object_path'],
+            ];
+        }
+
         return [
-            'filename'    => $filename,
-            'error'       => null,
-            'orig_bytes'  => $origBytes,
-            'final_bytes' => $finalBytes,
-            'compressed'  => $compressed,
-            'resized'     => $resized,
-            'path'        => $target,
-            'mime'        => $mime,
+            'filename'     => $filename,
+            'error'        => null,
+            'orig_bytes'   => $origBytes,
+            'final_bytes'  => $finalBytes,
+            'compressed'   => $compressed,
+            'resized'      => $resized,
+            'path'         => $target,
+            'mime'         => $mime,
+            'is_remote'    => false,
+            'storage_path' => null,
         ];
     }
 }
@@ -607,25 +778,48 @@ if (!function_exists('backup_image_to_gdrive')) {
             return ['skipped' => true, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => null];
         }
 
-        if (!is_file($filePath)) {
-            return ['skipped' => false, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => 'File lokal tidak ditemukan.'];
+        $rawBytes = false;
+        if (is_remote_media_url($filePath)) {
+            if (function_exists('curl_init')) {
+                $ch = curl_init($filePath);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_CONNECTTIMEOUT => 8,
+                    CURLOPT_TIMEOUT        => 20,
+                    CURLOPT_SSL_VERIFYPEER => true,
+                ]);
+                $dl = curl_exec($ch);
+                $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+                if ($dl !== false && $code >= 200 && $code < 300) {
+                    $rawBytes = $dl;
+                }
+            }
+            if ($rawBytes === false) {
+                return ['skipped' => false, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => 'Gagal mengunduh file dari cloud storage.'];
+            }
+        } else {
+            if (!is_file($filePath)) {
+                return ['skipped' => false, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => 'File lokal tidak ditemukan.'];
+            }
+            $rawBytes = @file_get_contents($filePath);
+            if ($rawBytes === false) {
+                return ['skipped' => false, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => 'Gagal membaca file lokal.'];
+            }
         }
 
-        $rawBytes = @file_get_contents($filePath);
-        if ($rawBytes === false) {
-            return ['skipped' => false, 'ok' => false, 'file_id' => null, 'drive_url' => null, 'error' => 'Gagal membaca file lokal.'];
-        }
-
-        $ext     = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-        $mimeMap = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
-        $mime    = $mimeMap[$ext] ?? 'image/jpeg';
+        $cleanName = basename((string)(parse_url($filename, PHP_URL_PATH) ?: $filename));
+        $ext       = strtolower(pathinfo($cleanName, PATHINFO_EXTENSION));
+        $mimeMap   = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+        $mime      = $mimeMap[$ext] ?? 'image/jpeg';
 
         $res = post_gdrive_webapp((string)$settings['drive_webapp_url'], [
             'action'    => 'upload',
             'token'     => (string)($settings['drive_secret_token'] ?? ''),
             'folder_id' => (string)($settings['drive_folder_id'] ?? ''),
             'subfolder' => trim($subfolder, '/'),
-            'filename'  => basename($filename),
+            'filename'  => $cleanName,
             'mime_type' => $mime,
             'data'      => base64_encode($rawBytes),
         ], 25);

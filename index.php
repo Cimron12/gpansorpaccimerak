@@ -36,7 +36,7 @@ foreach ($slideshow_rows as $g) {
         'lokasi'     => (string)($g['lokasi'] ?? ''),
         'kategori'   => (string)($g['kategori'] ?? 'Kegiatan PAC'),
         'keterangan' => (string)($g['keterangan'] ?? ''),
-        'src'        => $base_url . '/assets/uploads/galeri/' . basename((string)($g['gambar'] ?? '')),
+        'src'        => media_url($g['gambar'] ?? '', 'galeri'),
     ];
 }
 
@@ -411,7 +411,7 @@ $ogUrl   = app_full_url('index.php');
                     <article class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col hover:shadow-md transition">
                         <a href="<?= e($base_url) ?>/berita.php?slug=<?= urlencode($row['slug']) ?>" class="h-44 bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold overflow-hidden">
                             <?php if (!empty($row['gambar'])): ?>
-                                <img src="<?= e($base_url) ?>/assets/uploads/<?= e(basename($row['gambar'])) ?>" alt="<?= e($row['judul']) ?>" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                <img src="<?= e(media_url($row['gambar'], 'publikasi')) ?>" alt="<?= e($row['judul']) ?>" class="w-full h-full object-cover hover:scale-105 transition duration-300">
                             <?php else: ?>
                                 <span>Dokumentasi GP Ansor Cimerak</span>
                             <?php endif; ?>

@@ -48,7 +48,7 @@ require_once '../../layouts/admin_sidebar.php';
                             <td class="py-3 px-4"><?= $no++ ?></td>
                             <td class="py-3 px-4">
                                 <?php if (!empty($row['gambar'])): ?>
-                                    <img src="<?= e($base_url) ?>/assets/uploads/<?= e(basename($row['gambar'])) ?>" alt="Thumb" class="w-16 h-12 object-cover rounded border">
+                                    <img src="<?= e(media_url($row['gambar'], 'publikasi')) ?>" alt="Thumb" class="w-16 h-12 object-cover rounded border">
                                 <?php else: ?>
                                     <span class="text-xs text-gray-400 italic">Tanpa foto</span>
                                 <?php endif; ?>

@@ -43,7 +43,7 @@ foreach ($grouped as $th => $items) {
             'lokasi'     => (string)($g['lokasi'] ?? ''),
             'kategori'   => (string)($g['kategori'] ?? 'Kegiatan PAC'),
             'keterangan' => (string)($g['keterangan'] ?? ''),
-            'src'        => $base_url . '/assets/uploads/galeri/' . basename((string)($g['gambar'] ?? '')),
+            'src'        => media_url($g['gambar'] ?? '', 'galeri'),
         ];
     }
 }
@@ -197,7 +197,7 @@ $total_semua = $store->countGaleri(false);
                             <article class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col hover:shadow-lg transition group">
                                 <button type="button" data-lb-index="<?= $idx ?>"
                                         class="open-lb-card relative h-56 bg-emerald-950 overflow-hidden w-full text-left focus:outline-none">
-                                    <img src="<?= e($base_url) ?>/assets/uploads/galeri/<?= e(basename($row['gambar'])) ?>"
+                                    <img src="<?= e(media_url($row['gambar'], 'galeri')) ?>"
                                          alt="<?= e($row['judul']) ?>"
                                          loading="lazy"
                                          class="w-full h-full object-cover group-hover:scale-105 transition duration-500">

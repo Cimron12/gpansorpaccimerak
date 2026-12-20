@@ -155,7 +155,7 @@ $ogUrl   = app_full_url('publikasi.php');
                         <a href="<?= e($base_url) ?>/berita.php?slug=<?= urlencode($row['slug']) ?>"
                            class="h-48 bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold overflow-hidden">
                             <?php if (!empty($row['gambar'])): ?>
-                                <img src="<?= e($base_url) ?>/assets/uploads/<?= e(basename($row['gambar'])) ?>"
+                                <img src="<?= e(media_url($row['gambar'], 'publikasi')) ?>"
                                      alt="<?= e($row['judul']) ?>"
                                      loading="lazy"
                                      class="w-full h-full object-cover group-hover:scale-105 transition duration-300">

@@ -1,0 +1,8 @@
+# Jangan unggah database JSON lokal, script SQL, atau kredensial ke static Vercel
+storage/
+supabase/
+.env
+.env.*
+.git/
+.vscode/
+*.log

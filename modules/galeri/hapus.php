@@ -17,10 +17,7 @@ $delRes = $store->deleteGaleri($id_galeri);
 
 if (!empty($delRes['deleted'])) {
     if (!empty($delRes['gambar'])) {
-        $file_path = __DIR__ . '/../../assets/uploads/galeri/' . basename((string)$delRes['gambar']);
-        if (is_file($file_path)) {
-            @unlink($file_path);
-        }
+        delete_media_file((string)$delRes['gambar'], __DIR__ . '/../../assets/uploads/galeri');
     }
     set_flash('success', 'Foto dokumentasi berhasil dihapus dari galeri!');
 } else {

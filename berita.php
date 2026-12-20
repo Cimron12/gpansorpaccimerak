@@ -16,7 +16,7 @@ $related = $store->getRelatedPublikasi((int)$berita['id_berita'], (string)($beri
 $articleUrl   = app_full_url('berita.php?slug=' . urlencode($berita['slug']));
 $articleDesc  = str_excerpt($berita['isi_berita'] ?? '', 160);
 $articleImage = !empty($berita['gambar'])
-    ? app_full_url('assets/uploads/' . basename((string)$berita['gambar']))
+    ? media_full_url($berita['gambar'], 'publikasi')
     : app_full_url('assets/banner-ansor.jpg');
 
 $waShareText = $berita['judul'] . ' - GP Ansor PAC Cimerak ' . $articleUrl;
@@ -75,7 +75,7 @@ $fbShareUrl  = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($a
         <article class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <?php if (!empty($berita['gambar'])): ?>
                 <div class="bg-emerald-950/5">
-                    <img src="<?= e($base_url) ?>/assets/uploads/<?= e(basename($berita['gambar'])) ?>"
+                    <img src="<?= e(media_url($berita['gambar'], 'publikasi')) ?>"
                          alt="<?= e($berita['judul']) ?>"
                          class="w-full max-h-[460px] object-cover">
                 </div>
@@ -132,7 +132,7 @@ $fbShareUrl  = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($a
                         <article class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col hover:shadow-md transition">
                             <a href="<?= e($base_url) ?>/berita.php?slug=<?= urlencode($rel['slug']) ?>" class="h-36 bg-emerald-100 flex items-center justify-center text-emerald-700 text-xs font-semibold overflow-hidden">
                                 <?php if (!empty($rel['gambar'])): ?>
-                                    <img src="<?= e($base_url) ?>/assets/uploads/<?= e(basename($rel['gambar'])) ?>" alt="<?= e($rel['judul']) ?>" class="w-full h-full object-cover">
+                                    <img src="<?= e(media_url($rel['gambar'], 'publikasi')) ?>" alt="<?= e($rel['judul']) ?>" class="w-full h-full object-cover">
                                 <?php else: ?>
                                     <span>GP Ansor Cimerak</span>
                                 <?php endif; ?>

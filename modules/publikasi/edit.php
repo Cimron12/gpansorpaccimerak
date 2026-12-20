@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $finalGambar = $newGambar;
                     if ($newGambar !== null && !empty($uploadRes['path'])) {
                         $driveRes = backup_image_to_gdrive((string)$uploadRes['path'], $newGambar, 'publikasi', $settings);
+                        cleanup_temp_upload($uploadRes['path'], !empty($uploadRes['is_remote']));
                     }
                 }
             }
@@ -72,10 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($ok) {
                     if (!empty($oldGambar) && $oldGambar !== $finalGambar) {
-                        $oldPath = $uploadDir . DIRECTORY_SEPARATOR . basename($oldGambar);
-                        if (is_file($oldPath)) {
-                            @unlink($oldPath);
-                        }
+                        delete_media_file($oldGambar, $uploadDir);
                     }
 
                     $msg = 'Publikasi berhasil diperbarui!';
@@ -90,10 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 if ($newGambar !== null) {
-                    $newPath = $uploadDir . DIRECTORY_SEPARATOR . basename($newGambar);
-                    if (is_file($newPath)) {
-                        @unlink($newPath);
-                    }
+                    delete_media_file($newGambar, $uploadDir);
                 }
 
                 $error = 'Gagal memperbarui publikasi. Silakan coba lagi.';
@@ -141,7 +136,7 @@ require_once '../../layouts/admin_sidebar.php';
 
         <?php if (!empty($berita['gambar'])): ?>
             <div class="p-3 bg-gray-50 border border-gray-200 rounded-lg flex items-center gap-4">
-                <img src="<?= e($base_url) ?>/assets/uploads/<?= e(basename($berita['gambar'])) ?>" alt="Foto saat ini" class="w-24 h-16 object-cover rounded border">
+                <img src="<?= e(media_url($berita['gambar'], 'publikasi')) ?>" alt="Foto saat ini" class="w-24 h-16 object-cover rounded border">
                 <div class="text-xs text-gray-600">
                     <p class="font-semibold text-gray-800">Foto saat ini</p>
                     <label class="inline-flex items-center mt-1.5 cursor-pointer">
