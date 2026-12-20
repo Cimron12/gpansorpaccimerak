@@ -1,0 +1,113 @@
+{
+    "next_id": 13,
+    "rows": [
+        {
+            "id_user": 1,
+            "username": "admin_pac",
+            "password": "$2y$10$iRWdbpWPsf7BduEN.frzMu\/grmj\/GKHbu0YCuLa462r0MzQmVDCbm",
+            "nama_lengkap": "Admin PAC GP Ansor Cimerak",
+            "role": "pac",
+            "id_desa": null,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 2,
+            "username": "ranting_batumalang",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Batumalang",
+            "role": "ranting",
+            "id_desa": 1,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 3,
+            "username": "ranting_cimerak",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Cimerak",
+            "role": "ranting",
+            "id_desa": 2,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 4,
+            "username": "ranting_ciparanti",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Ciparanti",
+            "role": "ranting",
+            "id_desa": 3,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 5,
+            "username": "ranting_kertaharja",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Kertaharja",
+            "role": "ranting",
+            "id_desa": 4,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 6,
+            "username": "ranting_kertamukti",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Kertamukti",
+            "role": "ranting",
+            "id_desa": 5,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 7,
+            "username": "ranting_legokjawa",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Legokjawa",
+            "role": "ranting",
+            "id_desa": 6,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 8,
+            "username": "ranting_limusgede",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Limusgede",
+            "role": "ranting",
+            "id_desa": 7,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 9,
+            "username": "ranting_masawah",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Masawah",
+            "role": "ranting",
+            "id_desa": 8,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 10,
+            "username": "ranting_mekarsari",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Mekarsari",
+            "role": "ranting",
+            "id_desa": 9,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 11,
+            "username": "ranting_sindangsari",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Sindangsari",
+            "role": "ranting",
+            "id_desa": 10,
+            "created_at": "2026-12-09 07:37:55"
+        },
+        {
+            "id_user": 12,
+            "username": "ranting_sukajaya",
+            "password": "$2y$10$dYdWF435qsHzaB\/5hmJMr.IggXiOL2Dycdspaxl.IUabzQ8vh0f7O",
+            "nama_lengkap": "Admin Ranting Sukajaya",
+            "role": "ranting",
+            "id_desa": 11,
+            "created_at": "2026-12-09 07:37:55"
+        }
+    ]
+}

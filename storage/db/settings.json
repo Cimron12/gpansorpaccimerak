@@ -1,0 +1,15 @@
+{
+    "next_id": 1,
+    "rows": [
+        {
+            "compress_enabled": true,
+            "compress_max_width": 1400,
+            "compress_quality": 82,
+            "drive_enabled": false,
+            "drive_webapp_url": "",
+            "drive_secret_token": "",
+            "drive_folder_id": "",
+            "updated_at": null
+        }
+    ]
+}

@@ -1,0 +1,49 @@
+{
+    "next_id": 12,
+    "rows": [
+        {
+            "id_desa": 1,
+            "nama_desa": "Batumalang"
+        },
+        {
+            "id_desa": 2,
+            "nama_desa": "Cimerak"
+        },
+        {
+            "id_desa": 3,
+            "nama_desa": "Ciparanti"
+        },
+        {
+            "id_desa": 4,
+            "nama_desa": "Kertaharja"
+        },
+        {
+            "id_desa": 5,
+            "nama_desa": "Kertamukti"
+        },
+        {
+            "id_desa": 6,
+            "nama_desa": "Legokjawa"
+        },
+        {
+            "id_desa": 7,
+            "nama_desa": "Limusgede"
+        },
+        {
+            "id_desa": 8,
+            "nama_desa": "Masawah"
+        },
+        {
+            "id_desa": 9,
+            "nama_desa": "Mekarsari"
+        },
+        {
+            "id_desa": 10,
+            "nama_desa": "Sindangsari"
+        },
+        {
+            "id_desa": 11,
+            "nama_desa": "Sukajaya"
+        }
+    ]
+}
