@@ -92,8 +92,17 @@ if (!function_exists('app_full_url')) {
         if (strpos($host, ',') !== false) {
             $host = trim(explode(',', $host)[0]);
         }
-        $base   = app_base_url();
-        $path   = $relativePath === '' ? '' : '/' . ltrim($relativePath, '/');
+        $base = app_base_url();
+        if ($relativePath === '') {
+            return $scheme . '://' . $host . $base . '/';
+        }
+        if (function_exists('use_clean_urls') && use_clean_urls() && function_exists('php_path_to_clean_url')) {
+            $clean = php_path_to_clean_url($relativePath);
+            if ($clean !== null) {
+                return $scheme . '://' . $host . $base . $clean;
+            }
+        }
+        $path = '/' . ltrim($relativePath, '/');
         return $scheme . '://' . $host . $base . $path;
     }
 }
@@ -228,6 +237,13 @@ if (!function_exists('redirect_to')) {
     function redirect_to(string $relativePath): void
     {
         $base = app_base_url();
+        if (function_exists('use_clean_urls') && use_clean_urls() && function_exists('php_path_to_clean_url')) {
+            $clean = php_path_to_clean_url($relativePath);
+            if ($clean !== null) {
+                header('Location: ' . $base . $clean);
+                exit;
+            }
+        }
         $path = '/' . ltrim($relativePath, '/');
         header('Location: ' . $base . $path);
         exit;

@@ -1,6 +1,7 @@
 <?php
 date_default_timezone_set('Asia/Jakarta');
 
+require_once __DIR__ . '/routes.php';
 require_once __DIR__ . '/supabase_client.php';
 require_once __DIR__ . '/supabase_session.php';
 require_once __DIR__ . '/supabase_store.php';
