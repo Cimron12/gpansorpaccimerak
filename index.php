@@ -110,9 +110,9 @@ $ogUrl   = app_full_url('index.php');
     <!-- Hero Banner Statis (Tinggi Diperkecil Otomatis & Responsif) -->
     <header id="beranda" class="relative bg-emerald-950 overflow-hidden">
         <div class="max-w-7xl mx-auto relative">
-            <img src="<?= e($base_url) ?>/assets/banner-ansor.jpg"
+            <img src="<?= e($base_url) ?>/assets/banner-ansor.jpg?v=2"
                  alt="Banner GP Ansor PAC Cimerak"
-                 class="w-full h-36 sm:h-48 md:h-56 lg:h-64 object-cover object-center">
+                 class="w-full h-auto max-h-72 object-cover object-center block">
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-emerald-950/60 to-transparent"></div>
         </div>
     </header>
